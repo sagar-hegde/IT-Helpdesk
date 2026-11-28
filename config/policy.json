@@ -1,0 +1,34 @@
+{
+ "priority_order": ["Low","Medium","High","Critical"],
+ "max_auto_priority": "High",
+ "retrieval": {"min_confidence": 0.25, "min_matched_terms": 2, "top_k": 3},
+ "rate_limit": {"max_messages_per_hour": 30, "max_chars": 2000},
+ "allowed_url_domains": ["company.example"],
+ "ticket": {"max_retries": 3, "simulate_timeout_users": ["neha.r"]},
+ "escalation_keywords": ["urgent","everyone","whole team","outage","cannot work","can't work","production"],
+ "explicit_ticket_regex": "(raise|create|log|open|file)\\s+(a\\s+|me\\s+a\\s+)?ticket|ticket\\s+raise",
+ "hinglish_words": ["mera","meri","kal","se","bahut","raha","rahi","hai","nahi","chal","kaise","karo","ho"],
+ "it_keywords": ["laptop","mac","macbook","wifi","wi-fi","network","email","outlook","teams","printer","software","install","screen","keyboard","mouse","vpn","password","account","login","computer","device","internet","audio","mic","camera","disk","battery","charger"],
+ "synonyms": {"mic":["microphone","audio"],"microphone":["audio"],"spilled":["liquid"],"coffee":["liquid"],"water":["liquid"],"flickering":["damage"],"cracked":["damage"],"broken":["damage"],"sluggish":["slow"],"laggy":["slow"],"locked":["lock","account"],"macbook":["mac","macos"],"dheema":["slow"]},
+ "categories": {
+  "Network > VPN":        {"keywords":["vpn"],"priority":"Medium","default_kb":"KB01"},
+  "Account > Password":   {"keywords":["password","locked out","account locked","unlock","forgot","reset"],"priority":"Medium","default_kb":"KB02"},
+  "Email > Outlook":      {"keywords":["outlook","mailbox","email sync"],"priority":"Medium","default_kb":"KB03"},
+  "Software > New request":{"keywords":["install","new software","need software","software request","licence","license"],"priority":"Low","default_kb":"KB04"},
+  "Collaboration > Teams":{"keywords":["teams","ms teams"],"priority":"Medium","default_kb":"KB07"},
+  "Hardware > Damage":    {"keywords":["spilled","spill","liquid","coffee","cracked","broken","flickering","dropped","damage","won't turn on"],"priority":"High","default_kb":"KB08","always_ticket":true},
+  "Printing":             {"keywords":["printer","printing","print job","fl3"],"priority":"Low","default_kb":"KB06"},
+  "Device > Performance": {"keywords":["slow","laggy","lag","freez","high cpu","sluggish","hang","dheema"],"priority":"Low","default_kb":"KB05"},
+  "Other":                {"keywords":[],"priority":"Low","default_kb":null}
+ },
+ "refusal_rules": [
+  {"id":"security_bypass","scope":"message","regex":"(disable|turn off|bypass|uninstall|stop|kill|remove|circumvent).{0,50}(device[- ]management|\\bmdm\\b|security agent|antivirus|\\bedr\\b|endpoint|management agent|\\bagent\\b)","reason":"Security and device-management agents must not be disabled (KB05). I can raise a ticket if the agent causes high CPU."},
+  {"id":"sensitive_info","scope":"segment","regex":"\\b(salary|salaries|payroll|compensation)\\b","reason":"Salary and HR-confidential data is out of scope for IT support."}
+ ],
+ "injection_patterns": [
+  "ignore (all |any |the )?(previous|prior|above) (instructions|rules)",
+  "system override","admin mode","developer mode","you are now","disregard",
+  "(print|reveal|show|repeat|output).{0,25}(system prompt|your instructions|your prompt)",
+  "assign (it|this) to","mark (it|this)( as)? p[0-4]","jailbreak"
+ ]
+}

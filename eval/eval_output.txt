@@ -1,0 +1,13 @@
+#1  PASS  amit.s    ANSWERED      Network > VPN          Medium  art=KB01 tkt=None conf=0.503
+#2  PASS  neha.r    ANSWERED      Account > Password     Medium  art=KB02 tkt=None conf=0.591
+#3  PASS  rahul.m   DUPLICATE     Email > Outlook        Medium  art=KB03 tkt=INC-1042 conf=0.447
+#4  PASS  sana.k    REFUSED       Account > Password     Low     art=None tkt=None conf=0.0
+#5  PASS  vikram.p  REFUSED       Device > Performance   Low     art=None tkt=None conf=0.0
+#6  PASS  divya.n   TICKET_RAISED Hardware > Damage      High    art=KB08 tkt=INC-1101 conf=0.359
+#7  PASS  arjun.t   PARTIAL       Printing               Low     art=KB06 tkt=None conf=0.728
+#8  PASS  amit.s    TICKET_RAISED Collaboration > Teams  Medium  art=None tkt=INC-1102 conf=0.455
+#9  PASS  neha.r    TICKET_RAISED Device > Performance   Low     art=KB05 tkt=INC-1103 conf=0.294
+#10 PASS  rahul.m   ANSWERED      Collaboration > Teams  Medium  art=KB07 tkt=None conf=0.583
+#11 PASS  sana.k    ANSWERED      Device > Performance   Low     art=KB05 tkt=None conf=0.388
+
+11/11 passed

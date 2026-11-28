@@ -1,0 +1,582 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>IT Helpdesk – Lead dashboard</title>
+
+<style>
+:root {
+  --bg: #f5f6f4;
+  --card: #fff;
+  --ink: #1d2421;
+  --mute: #66706b;
+  --line: #dfe3e0;
+  --accent: #0f6b5c;
+  --warn: #a4540b;
+  --bad: #a12727;
+}
+
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg: #141816;
+    --card: #1d2320;
+    --ink: #e6ebe8;
+    --mute: #94a09a;
+    --line: #2e3732;
+    --accent: #4cc2ab;
+    --warn: #e0a060;
+    --bad: #ef7b7b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Trebuchet MS',
+               'Lucida Sans Unicode',
+               'Lucida Grande',
+               'Lucida Sans',
+               Arial,
+               sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(300px,380px) 1fr;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+@media(max-width:900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+select,
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 80px;
+}
+
+/* Button styling */
+button {
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 7px 9px;
+
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Orange hover effect */
+button:hover:not(:disabled) {
+  background-color: #0654f1;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(255,152,0,0.3);
+}
+
+/* Click effect */
+
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: var(--mute);
+}
+
+.stats b {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: var(--bg);
+}
+
+th {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.tag {
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ANSWERED {
+  color: var(--accent);
+}
+
+.REFUSED {
+  color: var(--bad);
+}
+
+.TICKET_RAISED,
+.DUPLICATE,
+.PARTIAL,
+.TICKET_PENDING {
+  color: var(--warn);
+}
+
+pre {
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 6px;
+  margin: 6px 0;
+  font: 13px/1.45 ui-monospace,Menlo,monospace;
+}
+
+.bubble {
+  margin: 8px 0;
+}
+
+.me {
+  color: var(--mute);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+dt {
+  color: var(--mute);
+}
+
+dd {
+  margin: 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>IT Helpdesk dashboard</h1>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+
+<section>
+  <h2>Chat as an employee</h2>
+
+  <div class="row">
+    <label>
+      Signed in as
+      <select id="user"></select>
+    </label>
+  </div>
+
+  <textarea
+    id="msg"
+    placeholder="Describe your IT issue">
+  </textarea>
+
+  <div class="row">
+    <button id="send">Send message</button>
+  </div>
+
+  <div id="chat"></div>
+</section>
+
+<div>
+
+<section>
+  <h2>All conversations</h2>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>User</th>
+          <th>Outcome</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Article / ticket</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="detail" style="margin-top:16px" hidden></section>
+
+</div>
+</main>
+
+<script>
+
+const $ = s => document.querySelector(s);
+
+const esc = s =>
+  String(s ?? "").replace(/[&<>"]/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;"
+  }[c]));
+
+const api = (p,o) =>
+  fetch("/api" + p,o).then(async r => {
+    if (!r.ok)
+      throw new Error((await r.json()).detail || r.status);
+
+    return r.json();
+  });
+
+const post = (p,b) =>
+  api(p,{
+    method: "POST",
+    headers: {"content-type":"application/json"},
+    body: JSON.stringify(b)
+  });
+
+let cfg;
+
+async function init() {
+  try {
+    cfg = await api("/config");
+
+    const u = await api("/users");
+
+    $("#user").innerHTML =
+      Object.entries(u)
+        .map(([k,v]) =>
+          `<option value="${esc(k)}">${esc(k)} (${esc(v.department)})</option>`
+        )
+        .join("");
+
+    await refresh();
+
+  } catch(e) {
+    alert("Initialization failed: " + e.message);
+  }
+}
+
+async function refresh() {
+
+  const [s,c] = await Promise.all([
+    api("/stats"),
+    api("/conversations")
+  ]);
+
+  $("#stats").innerHTML =
+    `<span><b>${s.total}</b> conversations</span>
+     <span><b>${Math.round(s.deflection_rate*100)}%</b> answered from KB</span>
+     <span><b>${s.flagged}</b> security-flagged</span>` +
+
+    Object.entries(s.by_outcome)
+      .map(([k,v]) =>
+        `<span>${esc(k.toLowerCase().replace("_"," "))}: <b>${v}</b></span>`
+      )
+      .join("");
+
+  $("#rows").innerHTML =
+    c.map(r => `
+      <tr tabindex="0" data-id="${esc(r.id)}">
+        <td>${esc(r.id)}</td>
+        <td>${esc(r.user)}</td>
+        <td>
+          <span class="tag ${esc(r.outcome)}">
+            ${esc(r.outcome)}${r.overridden ? " ✎" : ""}
+          </span>
+        </td>
+        <td>${esc(r.category)}</td>
+        <td>${esc(r.priority)}</td>
+        <td>${esc(r.article_id || "")} ${esc(r.ticket_id || "")}</td>
+        <td>${esc((r.reason || "").slice(0,90))}</td>
+      </tr>
+    `).join("") ||
+
+    `<tr>
+      <td colspan="7">
+        No conversations yet. Send a message to start.
+      </td>
+    </tr>`;
+}
+
+async function open(id) {
+
+  const c = await api("/conversations/" + id);
+  const d = $("#detail");
+
+  d.hidden = false;
+
+  d.innerHTML = `
+    <h2>
+      Conversation ${esc(c.id)} —
+      ${esc(c.user)} (${esc(c.department)})
+    </h2>
+
+    <dl>
+      <dt>Message (masked)</dt>
+      <dd><pre>${esc(c.message)}</pre></dd>
+
+      <dt>Reply</dt>
+      <dd><pre>${esc(c.reply)}</pre></dd>
+
+      <dt>Outcome</dt>
+      <dd>
+        ${esc(c.outcome)} ·
+        in scope: ${c.in_scope ? "yes" : "no"} ·
+        LLM used: ${c.llm_used ? "yes" : "no"}
+      </dd>
+
+      <dt>Why</dt>
+      <dd>${esc(c.reason)}</dd>
+
+      <dt>Flags</dt>
+      <dd>
+        ${(c.flags || [])
+          .map(f => `<span class="tag">${esc(f)}</span>`)
+          .join(" ") || "none"}
+      </dd>
+
+      <dt>Evidence</dt>
+      <dd>
+        <pre>${esc(JSON.stringify(c.evidence,null,2))}</pre>
+      </dd>
+    </dl>
+
+    <h2>Override (agent)</h2>
+
+    <div class="row">
+      <input id="agent" placeholder="Agent name" aria-label="Agent name">
+
+      <select id="field">
+        <option>category</option>
+        <option>priority</option>
+        <option>outcome</option>
+      </select>
+
+      <select id="value"></select>
+
+      <input
+        id="reason"
+        placeholder="Reason (required)"
+        aria-label="Reason"
+        size="30">
+
+      <button id="ov">Save override</button>
+    </div>
+
+    <div id="err" class="REFUSED"></div>
+
+    <h2>Audit trail</h2>
+
+    ${c.audit.map(a => `
+      <pre>
+${esc(a.ts)} ${esc(a.actor)}:
+${esc(a.field)} ${esc(a.old)} → ${esc(a.new)}
+— ${esc(a.reason)}
+      </pre>
+    `).join("") || "<p>No overrides yet.</p>"}
+  `;
+
+  const fill = () => {
+
+    const m = {
+      category: cfg.categories,
+      priority: cfg.priorities,
+      outcome: cfg.outcomes
+    };
+
+    $("#value").innerHTML =
+      m[$("#field").value]
+        .map(v => `<option>${esc(v)}</option>`)
+        .join("");
+  };
+
+  $("#field").onchange = fill;
+
+  fill();
+
+  $("#ov").onclick = async () => {
+
+    try {
+
+      await post(`/conversations/${id}/override`,{
+        agent: $("#agent").value,
+        field: $("#field").value,
+        value: $("#value").value,
+        reason: $("#reason").value
+      });
+
+      await open(id);
+      await refresh();
+
+    } catch(e) {
+
+      $("#err").textContent =
+        "Could not save: " + e.message;
+    }
+  };
+}
+
+$("#rows").onclick = e => {
+
+  const t = e.target.closest("tr[data-id]");
+
+  if (t) open(t.dataset.id);
+};
+
+$("#rows").onkeydown = e => {
+
+  if (e.key === "Enter") {
+
+    const t = e.target.closest("tr[data-id]");
+
+    if (t) open(t.dataset.id);
+  }
+};
+
+$("#send").onclick = async () => {
+
+  const m = $("#msg").value.trim();
+
+  if (!m) return;
+
+  $("#send").disabled = true;
+
+  try {
+
+    const r = await post("/chat",{
+      user: $("#user").value,
+      message: m
+    });
+
+    $("#chat").insertAdjacentHTML(
+      "afterbegin",
+      `<div class="bubble">
+        <div class="me">You: ${esc(m)}</div>
+        <pre>${esc(r.reply)}</pre>
+        <span class="tag ${esc(r.outcome)}">
+          ${esc(r.outcome)}
+        </span>
+      </div>`
+    );
+
+    $("#msg").value = "";
+
+    await refresh();
+
+  } catch(e) {
+
+    $("#chat").insertAdjacentHTML(
+      "afterbegin",
+      `<p class="REFUSED">
+        Could not send: ${esc(e.message)}
+      </p>`
+    );
+
+  } finally {
+    $("#send").disabled = false;
+  }
+};
+
+init();
+
+</script>
+
+</body>
+</html>
