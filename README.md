@@ -47,8 +47,8 @@ Then open http://localhost:8000:
 Test messages for all 11 scenarios are in `eval/scenarios.json`.
 
 ## Screenshots and demo
-![Dashboard](docs/screenshots/dashboard.png)
-![Conversation detail](docs/screenshots/conversation-detail.png)
+![Dashboard](Screenshots/dashboard.png)
+![Conversation detail](Screenshots/conversation-detail.png)
 
 Evaluation output: [`eval/eval_output.txt`](eval/eval_output.txt)
 
